@@ -1,0 +1,142 @@
+/* ── 页面骨架 ───────────────────────────────────────────────── */
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+		"Segoe UI", sans-serif;
+	background: #f4f6f8;
+	color: #1f2933;
+}
+
+.pg-page {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	padding: 16px;
+	gap: 12px;
+}
+
+.pg-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 14px 18px;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.pg-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.pg-subtitle {
+	margin: 4px 0 0;
+	font-size: 12px;
+	color: #6b7684;
+}
+
+/* ── 视图切换按钮组 ─────────────────────────────────────────── */
+
+.pg-switcher {
+	display: inline-flex;
+	padding: 3px;
+	background: #eef1f5;
+	border-radius: 8px;
+	gap: 2px;
+}
+
+.pg-switcher__btn {
+	min-width: 52px;
+	padding: 7px 14px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #4a5561;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+
+.pg-switcher__btn:hover:not(.is-active) {
+	background: #e2e7ee;
+}
+
+.pg-switcher__btn.is-active {
+	background: #fff;
+	color: #2c6ecb;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+/* ── 甘特图容器 ─────────────────────────────────────────────── */
+
+.pg-chart {
+	flex: 1;
+	min-height: 0; /* 关键：否则 flex 子项撑不出滚动区 */
+	overflow: hidden;
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.pg-chart > .wx-willow-theme {
+	height: 100%;
+}
+
+/* ── 今天高亮（代替 PRO 的 vertical markers）───────────────────
+ *
+ * 两个 class 分别由两个免费回调产出，配合起来才是完整的今日高亮：
+ *   .pg-today-cell   ← scales[].css 回调，作用于【表头刻度格】
+ *   .pg-today-column ← highlightTime 回调，作用于【图表列体】
+ *
+ * SVAR 把 css 回调返回的 class 加在刻度单元格上；这里用左边框做竖线 +
+ * 淡蓝底色，比纯背景色更接近"今日线"的观感。
+ */
+
+.pg-today-cell {
+	background: #e3f0ff !important;
+	color: #1a5fb4 !important;
+	font-weight: 700 !important;
+	box-shadow: inset 2px 0 0 #2c6ecb;
+}
+
+/* highlightTime 返回的 class 会同时落到两个地方：
+ *   1. 表头刻度格 .wx-scale .wx-cell
+ *   2. 图表列体的 .wx-gantt-holidays 覆盖层子元素
+ * 覆盖层子元素只被 SVAR 塞了内联的 width/left，position 和 height 要由这个
+ * class 自己补 —— 不写就是 height:0，元素存在但看不见。
+ * 因此这里必须限定在 .wx-gantt-holidays 下，否则 absolute 会顺带打乱表头格布局。 */
+.wx-gantt-holidays > .pg-today-column {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	background: rgb(44 110 203 / 8%);
+	border-left: 2px solid rgb(44 110 203 / 55%);
+}
+
+/* 周末浅灰底，同样来自 scales css 回调（官方高亮周末的做法） */
+.pg-weekend-cell {
+	background: #f7f8fa;
+	color: #98a2ae;
+}
+
+/* ── 任务条微调 ─────────────────────────────────────────────── */
+
+.wx-gantt .wx-task {
+	border-radius: 4px;
+}
+
+/* 进度填充色（进度把手拖拽是免费版自带能力） */
+.wx-gantt .wx-progress-percent {
+	background: #2c6ecb;
+	border-radius: 4px 0 0 4px;
+}
