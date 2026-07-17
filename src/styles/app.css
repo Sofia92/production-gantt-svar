@@ -88,7 +88,12 @@ body {
 	box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
 
-.pg-chart > .wx-willow-theme {
+/* Willow 会渲染【两层】嵌套的 .wx-theme 包装元素，必须两层都给到确定高度，
+ * 只给外层的话内层会退回"按内容撑开"，此时 Gantt 内部的 .wx-stuck / .wx-layout
+ * 量到的高度是 0，左侧网格的虚拟滚动就只渲染 2 行（右侧任务条是绝对定位的，
+ * 照样画满 —— 于是出现"图表有 19 行、网格只有 2 行"的诡异现象）。
+ * 所以这里用后代选择器盖住所有层级，让 Gantt 拿到父容器的确定高度。 */
+.pg-chart > .wx-theme {
 	height: 100%;
 }
 

@@ -29,6 +29,18 @@ export default function App() {
 	 * 只在 inProgress 为假时才是"拖拽结束"的最终值 —— 接后端时在这里调接口。
 	 */
 	const init = useCallback((api) => {
+		// 打开时把时间轴滚到今天：start 从上个月 1 号起算，不滚的话首屏停在空白的
+		// 上月区域，任务条和今天高亮全在视口右边。切视图会重建组件、init 重跑，
+		// 所以每次切换也会重新对准今天。
+		// 下一帧执行：init 阶段图表还没量好尺寸，立刻 exec 会滚不到位。
+		// scroll-chart 把传入日期对齐到视口【左边缘】，直接传今天会把已完成的工单
+		// 全挤出视口，所以往前退 10 天，让今天落在偏左但保留上下文的位置。
+		requestAnimationFrame(() => {
+			const anchor = new Date();
+			anchor.setDate(anchor.getDate() - 10);
+			api.exec("scroll-chart", { date: anchor });
+		});
+
 		api.on("update-task", ({ id, task, inProgress }) => {
 			if (inProgress) return;
 			const t = api.getTask(id);
@@ -59,8 +71,9 @@ export default function App() {
 			<main className="pg-chart">
 				<Willow>
 					<Gantt
-						// key 绑定 view：切换刻度时强制重建组件。
-						// scales 变化涉及内部时间轴重算，重建是最稳的做法。
+						// key 绑定 view：scales / cellWidth 不是响应式的 —— 实测只改 props
+						// 时间轴不会重算（按钮已切到"周"，刻度还停在"日"）。换 key 强制重建组件
+						// 是免费版下最稳的切换方式，代价是重建后图表滚动位置回到 start。
 						key={view}
 						tasks={rawTasks}
 						links={links}
