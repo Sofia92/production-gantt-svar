@@ -1,0 +1,55 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # 支持在 Actions 页面手动触发
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write # deploy-pages 走 OIDC，必需
+
+# 同一时间只跑一个部署；不取消进行中的任务，避免把已发布一半的站点打断
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 必须放在 build 之前：下面要用它输出的 base_path 来编译资源路径。
+      # 官方 Vite 示例把这步放在 build 之后，那样 base_path 根本来不及被消费。
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # 站点发布在 https://<user>.github.io/<repo>/ 这个子路径下，
+      # 资源必须按子路径编译，否则全部 404。
+      # base_path 形如 "/production-gantt-svar"（无尾斜杠），Vite 要求尾斜杠，所以补一个;
+      # 若将来换成根域名部署，base_path 为空串，拼出来就是 "/"，同样正确。
+      - name: Build
+        env:
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}/
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

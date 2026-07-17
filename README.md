@@ -29,6 +29,29 @@ npm run preview  # 预览构建产物
 
 Node 18+（开发环境用的是 Node 22 + npm 10）。
 
+## 部署（GitHub Pages）
+
+推到 `main` 会自动触发 `.github/workflows/deploy-pages.yml` 构建并发布到
+<https://sofia92.github.io/production-gantt-svar/>，也可在 Actions 页面手动 `workflow_dispatch`。
+
+**首次使用需要先启用 Pages**（一次性，只需点一次）：
+Settings → Pages → Build and deployment → Source 选 **GitHub Actions**。
+
+> 为什么不能让 workflow 自己调 API 建站？
+> `actions/configure-pages` 的 `enablement: true` 在 action.yml 里明确写着
+> "This option requires a token other than `GITHUB_TOKEN` to be provided"。
+> 建站要调 `POST /repos/{owner}/{repo}/pages`，需要 `administration:write`，
+> 而 workflow 的 `permissions:` 里没有 `administration` 这个 key —— 默认 `GITHUB_TOKEN`
+> 拿不到该权限（官方 issue #40 即此问题，最终以补文档收场）。
+> 要自动建站只能挂一个带 admin 权限的 PAT secret，比点一次设置更麻烦、且多一个长期高权限凭据，
+> 因此本项目选择手动启用一次。
+
+**子路径部署的坑**：站点在 `/<repo>/` 子路径下，Vite 的 `base` 必须跟着改，否则资源全 404。
+本项目由 CI 把 `configure-pages` 输出的 `base_path` 通过 `PAGES_BASE` 环境变量传给
+`vite.config.js`（见其中注释），本地开发不设该变量、走默认 `/`。
+因此 workflow 里 `configure-pages` **必须排在 build 之前** —— 官方 Vite 示例把它放在 build 之后，
+那样 `base_path` 根本来不及被消费。
+
 ## 目录结构
 
 ```
